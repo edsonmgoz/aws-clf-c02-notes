@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS CLF-C02 — Mapa de Servicios</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #13151f;
+  --card: #1a1d2e;
+  --card-hover: #222639;
+  --border: #1e2235;
+  --text: #e2e8f0;
+  --text-dim: #94a3b8;
+  --text-muted: #64748b;
+  --text-faint: #475569;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--card); }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+/* Header */
+.header { padding: 24px 0 0; }
+.header-row { display: flex; align-items: flex-start; gap: 14px; }
+.header-icon { font-size: 28px; line-height: 1; }
+.header h1 {
+  font-size: 20px; font-weight: 700; letter-spacing: -0.03em;
+  color: #f1f5f9; line-height: 1.2;
+}
+.header p { font-size: 12px; color: var(--text-muted); margin-top: 3px; }
+
+/* Search */
+.search-wrap { margin: 16px 0 12px; }
+.search-box {
+  background: var(--card); border: 1.5px solid #2d3348; border-radius: 10px;
+  padding: 10px 16px; color: var(--text); font-size: 14px; width: 100%;
+  font-family: inherit; outline: none; transition: border 0.2s;
+}
+.search-box:focus { border-color: #6366f1; }
+.search-box::placeholder { color: var(--text-faint); }
+
+/* Pills */
+.pills {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-bottom: 20px; padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.pill {
+  cursor: pointer; padding: 5px 12px; border-radius: 20px; font-size: 11px;
+  font-weight: 500; border: 1.5px solid; transition: all 0.2s;
+  white-space: nowrap; font-family: inherit; background: transparent;
+}
+.pill:hover { transform: translateY(-1px); }
+.pill.active { color: var(--bg) !important; }
+
+/* Grid */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 16px; padding-bottom: 40px;
+}
+.grid.single { grid-template-columns: 1fr; }
+
+/* Category Card */
+.cat-section {
+  border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); overflow: hidden;
+  animation: fadeUp 0.3s ease both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.cat-header {
+  padding: 14px 18px; display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.cat-icon { font-size: 22px; }
+.cat-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; }
+.cat-meta { font-size: 10px; color: var(--text-muted); margin-top: 2px; display: flex; gap: 8px; align-items: center; }
+.badge {
+  font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 600;
+  font-family: 'JetBrains Mono', monospace; display: inline-block;
+}
+.cat-count {
+  font-size: 11px; padding: 2px 10px; border-radius: 10px; font-weight: 600;
+  font-family: 'JetBrains Mono', monospace; margin-left: auto;
+}
+.cat-body { padding: 8px 12px 12px; }
+
+/* Subcategory */
+.sub-header {
+  cursor: pointer; padding: 7px 10px; border-radius: 6px;
+  display: flex; align-items: center; gap: 8px; transition: background 0.15s;
+  font-size: 12.5px; font-weight: 600; letter-spacing: 0.01em;
+  color: #cbd5e1; user-select: none;
+}
+.sub-header:hover { background: rgba(255,255,255,0.04); }
+.sub-arrow {
+  transition: transform 0.2s; font-size: 9px; width: 14px; text-align: center;
+}
+.sub-arrow.open { transform: rotate(90deg); }
+.sub-count { font-size: 10px; color: var(--text-faint); margin-left: auto; }
+.sub-services { padding: 4px 0 6px 20px; display: flex; flex-direction: column; gap: 4px; }
+.sub-services.hidden { display: none; }
+
+/* Service Card */
+.svc {
+  padding: 9px 13px; border-radius: 8px; border-left: 3px solid;
+  background: var(--card); transition: all 0.15s;
+}
+.svc:hover { background: var(--card-hover); transform: translateX(3px); }
+.svc-name {
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.svc-desc { font-size: 11px; color: var(--text-dim); line-height: 1.4; margin-top: 2px; }
+.highlight { background: rgba(251,191,36,0.2); color: #fbbf24; border-radius: 2px; padding: 0 1px; }
+
+/* Empty */
+.empty { text-align: center; padding: 40px; color: var(--text-faint); font-size: 14px; }
+
+/* Mobile */
+@media (max-width: 600px) {
+  .container { padding: 0 12px; }
+  .grid { grid-template-columns: 1fr; gap: 12px; }
+  .header h1 { font-size: 17px; }
+  .pill { font-size: 10px; padding: 4px 10px; }
+  .cat-header { padding: 12px 14px; }
+  .svc { padding: 8px 11px; }
+  .svc-name { font-size: 11.5px; }
+  .svc-desc { font-size: 10.5px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="header-row">
+      <div class="header-icon">☁️</div>
+      <div>
+        <h1>AWS CLF-C02 — Mapa de Servicios</h1>
+        <p id="subtitle"></p>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <input class="search-box" type="text" id="searchInput" placeholder="🔍 Buscar servicio... (ej: Lambda, S3, DDoS, cifrado)">
+    </div>
+    <div class="pills" id="pills"></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none"></div>
+</div>
+
+<script>
+const DATA = [
+  {
+    id:"security", title:"Seguridad, Identidad y Conformidad", color:"#10b981", icon:"🛡️", weight:"30%", domain:"Dominio 2",
+    subs:[
+      { name:"Gestión de Identidad y Accesos", svcs:[
+        {n:"AWS IAM",d:"Usuarios, grupos, roles y políticas de acceso"},
+        {n:"MFA",d:"Capa extra de autenticación (segundo factor)"},
+        {n:"IAM Identity Center",d:"Acceso centralizado multicuenta (SSO)"},
+        {n:"AWS Organizations",d:"Administrar múltiples cuentas AWS"},
+        {n:"AWS Control Tower",d:"Configurar y gobernar entornos multicuenta"},
+        {n:"Amazon Cognito",d:"Identidad para apps (login social, invitados)"},
+      ]},
+      { name:"Protección de Datos", svcs:[
+        {n:"AWS KMS",d:"Administrar claves de cifrado"},
+        {n:"AWS Secrets Manager",d:"Almacenar credenciales y secretos de forma segura"},
+        {n:"AWS Certificate Manager",d:"Provisionar certificados SSL/TLS"},
+        {n:"AWS CloudHSM",d:"Módulos de seguridad hardware dedicados"},
+      ]},
+      { name:"Detección de Amenazas", svcs:[
+        {n:"Amazon GuardDuty",d:"Detecta amenazas analizando logs de la cuenta"},
+        {n:"Amazon Inspector",d:"Detecta vulnerabilidades en EC2, Lambda, contenedores"},
+        {n:"Amazon Macie",d:"Descubre datos sensibles (PII) en S3"},
+        {n:"AWS Security Hub",d:"Centraliza alertas de múltiples servicios de seguridad"},
+        {n:"Amazon Detective",d:"Investiga incidentes de seguridad con grafos visuales"},
+      ]},
+      { name:"Protección de Red y Aplicaciones", svcs:[
+        {n:"AWS WAF",d:"Firewall web: bloquea SQL injection, XSS"},
+        {n:"AWS Shield",d:"Protección contra ataques DDoS"},
+        {n:"AWS Firewall Manager",d:"Políticas de seguridad centralizadas multi-cuenta"},
+        {n:"Security Groups",d:"Firewall a nivel de recurso (stateful, solo allow)"},
+        {n:"Network ACL",d:"Firewall a nivel de subred (stateless, allow+deny)"},
+      ]},
+      { name:"Auditoría, Supervisión y Conformidad", svcs:[
+        {n:"AWS CloudTrail",d:"Registra cada acción en la cuenta (quién, cuándo, qué)"},
+        {n:"AWS Config",d:"Monitorea configuraciones de recursos"},
+        {n:"AWS Audit Manager",d:"Automatiza recopilación de evidencia de auditoría"},
+        {n:"AWS Artifact",d:"Portal para descargar reportes de conformidad de AWS"},
+        {n:"IAM Access Analyzer",d:"Identifica recursos expuestos externamente"},
+      ]},
+    ]
+  },
+  {
+    id:"compute", title:"Cómputo y Ejecución", color:"#f59e0b", icon:"⚡", weight:"34%", domain:"Dominio 3",
+    subs:[
+      { name:"Máquinas Virtuales", svcs:[
+        {n:"Amazon EC2",d:"Servidores virtuales con control total del SO"},
+        {n:"EC2 Auto Scaling",d:"Escalar instancias automáticamente según demanda"},
+        {n:"Amazon Lightsail",d:"VPS simplificado para proyectos pequeños"},
+      ]},
+      { name:"Contenedores", svcs:[
+        {n:"Amazon ECS",d:"Ejecutar contenedores Docker administrados"},
+        {n:"Amazon EKS",d:"Kubernetes administrado en AWS"},
+        {n:"AWS Fargate",d:"Contenedores sin administrar servidores (serverless)"},
+        {n:"Amazon ECR",d:"Registro de imágenes de contenedores"},
+      ]},
+      { name:"Sin Servidor (Serverless)", svcs:[
+        {n:"AWS Lambda",d:"Ejecutar código por eventos sin administrar infra"},
+      ]},
+      { name:"Otros Servicios de Cómputo", svcs:[
+        {n:"AWS Batch",d:"Procesamiento batch a escala"},
+        {n:"AWS Elastic Beanstalk",d:"Despliegue fácil de apps (PaaS)"},
+        {n:"AWS Outposts",d:"Infraestructura AWS en tus instalaciones (híbrido)"},
+        {n:"Elastic Load Balancing",d:"Distribuir tráfico entre instancias/contenedores"},
+      ]},
+    ]
+  },
+  {
+    id:"networking", title:"Redes, Conectividad y Entrega de Contenido", color:"#3b82f6", icon:"🌐", weight:"", domain:"Dominio 3",
+    subs:[
+      { name:"Red Privada y Conectividad Interna", svcs:[
+        {n:"Amazon VPC",d:"Red virtual aislada para tus recursos AWS"},
+        {n:"VPC Peering",d:"Conectar dos VPCs entre sí"},
+        {n:"AWS PrivateLink",d:"Acceso privado a servicios sin salir de AWS"},
+        {n:"AWS Transit Gateway",d:"Hub central para conectar múltiples VPCs y redes"},
+      ]},
+      { name:"Conectividad con Internet", svcs:[
+        {n:"Internet Gateway",d:"Acceso a internet para subredes públicas"},
+        {n:"NAT Gateway",d:"Salida a internet desde subredes privadas"},
+        {n:"API Gateway",d:"Crear, publicar y administrar APIs REST/WebSocket"},
+      ]},
+      { name:"Conectividad Híbrida (On-premises ↔ AWS)", svcs:[
+        {n:"AWS Site-to-Site VPN",d:"Túnel cifrado entre tu red local y AWS"},
+        {n:"AWS Direct Connect",d:"Conexión privada dedicada hacia AWS"},
+      ]},
+      { name:"DNS y Entrega Global", svcs:[
+        {n:"Amazon Route 53",d:"DNS administrado + health checks + enrutamiento"},
+        {n:"Amazon CloudFront",d:"CDN global: caché de contenido en edge locations"},
+        {n:"AWS Global Accelerator",d:"Enrutar tráfico TCP/UDP con IP estática y failover"},
+      ]},
+    ]
+  },
+  {
+    id:"storage", title:"Almacenamiento", color:"#8b5cf6", icon:"💾", weight:"", domain:"Dominio 3",
+    subs:[
+      { name:"Almacenamiento de Objetos", svcs:[
+        {n:"Amazon S3",d:"Objetos ilimitados, clases por patrón de acceso"},
+        {n:"S3 Glacier",d:"Archivo a largo plazo con bajo costo"},
+      ]},
+      { name:"Almacenamiento en Bloques", svcs:[
+        {n:"Amazon EBS",d:"Discos persistentes para EC2 (zonal)"},
+        {n:"Instance Store",d:"Almacenamiento efímero directo en el host"},
+      ]},
+      { name:"Sistemas de Archivos", svcs:[
+        {n:"Amazon EFS",d:"File system elástico compartido para Linux"},
+        {n:"Amazon FSx",d:"File systems administrados (Windows/Lustre)"},
+      ]},
+      { name:"Híbrido, Backup y Transferencia", svcs:[
+        {n:"AWS Storage Gateway",d:"Extender almacenamiento on-premises a AWS"},
+        {n:"AWS Backup",d:"Centralizar y automatizar respaldos"},
+        {n:"AWS Snow Family",d:"Migración física de grandes volúmenes de datos"},
+        {n:"AWS DataSync",d:"Transferencia online rápida a S3/EFS/FSx"},
+      ]},
+    ]
+  },
+  {
+    id:"databases", title:"Bases de Datos", color:"#ec4899", icon:"🗄️", weight:"", domain:"Dominio 3",
+    subs:[
+      { name:"Relacionales (SQL)", svcs:[
+        {n:"Amazon RDS",d:"BD relacional administrada (MySQL, PostgreSQL, etc.)"},
+        {n:"Amazon Aurora",d:"Relacional de alto rendimiento (MySQL/PostgreSQL compatible)"},
+      ]},
+      { name:"NoSQL", svcs:[
+        {n:"Amazon DynamoDB",d:"Clave-valor serverless, baja latencia, alta escala"},
+        {n:"Amazon DocumentDB",d:"Base documental compatible con MongoDB"},
+        {n:"Amazon Neptune",d:"Base de datos de grafos administrada"},
+      ]},
+      { name:"Caché en Memoria", svcs:[
+        {n:"Amazon ElastiCache",d:"Caché en memoria (Redis/Memcached)"},
+        {n:"DynamoDB DAX",d:"Caché dedicado para acelerar lecturas de DynamoDB"},
+      ]},
+      { name:"Analítica (Data Warehouse)", svcs:[
+        {n:"Amazon Redshift",d:"Data warehouse columnar para OLAP a gran escala"},
+      ]},
+      { name:"Migración de BD", svcs:[
+        {n:"AWS DMS",d:"Migrar datos entre bases con mínimo downtime"},
+        {n:"AWS SCT",d:"Convertir esquemas entre motores distintos"},
+      ]},
+    ]
+  },
+  {
+    id:"analytics", title:"Análisis de Datos", color:"#06b6d4", icon:"📊", weight:"", domain:"Dominio 3",
+    subs:[
+      { name:"Consulta y Procesamiento", svcs:[
+        {n:"Amazon Athena",d:"Consultar S3 con SQL sin infraestructura"},
+        {n:"Amazon EMR",d:"Big data con Spark/Hadoop en clúster administrado"},
+        {n:"Amazon OpenSearch",d:"Búsqueda y análisis de logs"},
+      ]},
+      { name:"ETL e Integración", svcs:[
+        {n:"AWS Glue",d:"ETL serverless + catálogo de datos + crawlers"},
+      ]},
+      { name:"Streaming en Tiempo Real", svcs:[
+        {n:"Amazon Kinesis",d:"Ingerir y procesar datos en tiempo real"},
+      ]},
+      { name:"Visualización", svcs:[
+        {n:"Amazon QuickSight",d:"Dashboards e inteligencia de negocios (BI)"},
+      ]},
+    ]
+  },
+  {
+    id:"aiml", title:"Inteligencia Artificial y Machine Learning", color:"#a855f7", icon:"🧠", weight:"", domain:"Dominio 3",
+    subs:[
+      { name:"ML Administrado (Modelos Propios)", svcs:[
+        {n:"Amazon SageMaker AI",d:"Construir, entrenar y desplegar modelos ML"},
+      ]},
+      { name:"IA Lista para Usar (APIs)", svcs:[
+        {n:"Amazon Lex",d:"Chatbots y asistentes conversacionales"},
+        {n:"Amazon Polly",d:"Texto → voz realista"},
+        {n:"Amazon Transcribe",d:"Audio → texto (speech-to-text)"},
+        {n:"Amazon Translate",d:"Traducción automática de texto"},
+        {n:"Amazon Rekognition",d:"Análisis de imágenes y video"},
+        {n:"Amazon Comprehend",d:"NLP: sentimiento, entidades, idioma"},
+        {n:"Amazon Textract",d:"Extraer texto/tablas de documentos (OCR)"},
+        {n:"Amazon Kendra",d:"Búsqueda inteligente sobre documentos"},
+        {n:"Amazon Q",d:"Asistente IA generativa para empresas"},
+      ]},
+    ]
+  },
+  {
+    id:"devops", title:"Automatización, Gestión y DevOps", color:"#64748b", icon:"🔧", weight:"", domain:"Dominio 3",
+    subs:[
+      { name:"Infraestructura como Código (IaC)", svcs:[
+        {n:"AWS CloudFormation",d:"Desplegar infra con plantillas YAML/JSON"},
+      ]},
+      { name:"Monitoreo y Observabilidad", svcs:[
+        {n:"Amazon CloudWatch",d:"Métricas, alarmas, logs de todos los servicios"},
+        {n:"AWS X-Ray",d:"Tracing distribuido de requests en microservicios"},
+      ]},
+      { name:"Administración Operativa", svcs:[
+        {n:"AWS Systems Manager",d:"Administración centralizada de infra y parámetros"},
+        {n:"AWS CLI",d:"Línea de comandos para operar servicios AWS"},
+        {n:"AWS Trusted Advisor",d:"Recomendaciones: costo, seguridad, rendimiento"},
+        {n:"AWS Health Dashboard",d:"Estado de servicios AWS y eventos de tu cuenta"},
+        {n:"AWS Compute Optimizer",d:"Recomendaciones de rightsizing para EC2"},
+        {n:"AWS License Manager",d:"Administrar licencias de software"},
+      ]},
+      { name:"CI/CD y Herramientas Dev", svcs:[
+        {n:"AWS CodeBuild",d:"Compilar código y ejecutar tests en la nube"},
+        {n:"AWS CodePipeline",d:"Orquestar pipeline de entrega continua"},
+      ]},
+      { name:"Integración de Aplicaciones", svcs:[
+        {n:"Amazon SNS",d:"Notificaciones pub/sub a múltiples suscriptores"},
+        {n:"Amazon SQS",d:"Colas de mensajes para desacoplamiento"},
+        {n:"Amazon EventBridge",d:"Enrutamiento de eventos entre servicios"},
+        {n:"AWS Step Functions",d:"Orquestar workflows con máquinas de estado"},
+      ]},
+    ]
+  },
+  {
+    id:"billing", title:"Costos, Facturación y Soporte", color:"#f97316", icon:"💰", weight:"12%", domain:"Dominio 4",
+    subs:[
+      { name:"Administración de Costos", svcs:[
+        {n:"AWS Cost Explorer",d:"Visualizar y analizar gastos históricos"},
+        {n:"AWS Budgets",d:"Crear presupuestos y alertas de gasto"},
+        {n:"AWS Pricing Calculator",d:"Estimar costos antes de desplegar"},
+        {n:"Cost & Usage Reports",d:"Reporte detallado de costos (para tags/orgs)"},
+        {n:"Cost Allocation Tags",d:"Etiquetar recursos para asignar costos"},
+      ]},
+      { name:"Marketplace y Partners", svcs:[
+        {n:"AWS Marketplace",d:"Catálogo de software de terceros compatible con AWS"},
+      ]},
+      { name:"Soporte y Recursos Técnicos", svcs:[
+        {n:"AWS Support Plans",d:"Basic → Developer → Business → Enterprise"},
+        {n:"AWS Support Center",d:"Abrir y gestionar casos de soporte"},
+        {n:"AWS re:Post",d:"Comunidad oficial + Knowledge Center"},
+        {n:"AWS Professional Services",d:"Ayuda experta para proyectos complejos"},
+        {n:"AWS Trust & Safety",d:"Reportar abuso de recursos AWS"},
+      ]},
+    ]
+  },
+  {
+    id:"enduser", title:"Apps Empresariales, Frontend, IoT", color:"#ef4444", icon:"🖥️", weight:"", domain:"Dominio 3",
+    subs:[
+      { name:"Aplicaciones Empresariales", svcs:[
+        {n:"Amazon Connect",d:"Centro de contacto en la nube"},
+        {n:"Amazon SES",d:"Envío de correo electrónico desde aplicaciones"},
+      ]},
+      { name:"End User Computing", svcs:[
+        {n:"Amazon WorkSpaces",d:"Escritorios virtuales en la nube"},
+        {n:"Amazon AppStream 2.0",d:"Streaming de aplicaciones de escritorio"},
+        {n:"WorkSpaces Secure Browser",d:"Navegador web seguro y aislado"},
+      ]},
+      { name:"Frontend Web y Móvil", svcs:[
+        {n:"AWS Amplify",d:"Desarrollo y hosting de apps web/móviles full-stack"},
+        {n:"AWS AppSync",d:"API GraphQL administrada con PubSub"},
+      ]},
+      { name:"Internet de las Cosas", svcs:[
+        {n:"AWS IoT Core",d:"Conectar dispositivos IoT con AWS (MQTT/HTTPS)"},
+      ]},
+    ]
+  },
+];
+
+let totalServices = 0;
+DATA.forEach(c => c.subs.forEach(s => totalServices += s.svcs.length));
+
+let activeCategory = null;
+let searchTerm = '';
+let expandedSubs = {};
+
+function init() {
+  document.getElementById('subtitle').textContent = totalServices + ' servicios categorizados · Cloud Practitioner CLF-C02';
+  renderPills();
+  render();
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchTerm = e.target.value;
+    if (searchTerm) activeCategory = null;
+    renderPills();
+    render();
+  });
+}
+
+function renderPills() {
+  const wrap = document.getElementById('pills');
+  let html = `<button class="pill ${!activeCategory?'active':''}" onclick="setCategory(null)" style="border-color:#6366f1;color:${!activeCategory?'var(--bg)':'#a5b4fc'};background:${!activeCategory?'#6366f1':'transparent'}">Todos</button>`;
+  DATA.forEach(c => {
+    const isActive = activeCategory === c.id;
+    html += `<button class="pill ${isActive?'active':''}" onclick="setCategory('${c.id}')" style="border-color:${c.color};color:${isActive?'var(--bg)':c.color};background:${isActive?c.color:'transparent'}">${c.icon} ${c.title.split(',')[0]}</button>`;
+  });
+  wrap.innerHTML = html;
+}
+
+function setCategory(id) {
+  activeCategory = activeCategory === id ? null : id;
+  searchTerm = '';
+  document.getElementById('searchInput').value = '';
+  renderPills();
+  render();
+}
+
+function hl(text, term) {
+  if (!term) return esc(text);
+  const lower = text.toLowerCase();
+  const idx = lower.indexOf(term.toLowerCase());
+  if (idx === -1) return esc(text);
+  return esc(text.slice(0, idx)) + '<span class="highlight">' + esc(text.slice(idx, idx+term.length)) + '</span>' + esc(text.slice(idx+term.length));
+}
+
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function render() {
+  let cats = DATA;
+
+  if (searchTerm) {
+    cats = cats.map(c => ({
+      ...c,
+      subs: c.subs.map(s => ({
+        ...s,
+        svcs: s.svcs.filter(v =>
+          v.n.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          v.d.toLowerCase().includes(searchTerm.toLowerCase())
+        )
+      })).filter(s => s.svcs.length > 0)
+    })).filter(c => c.subs.length > 0);
+  } else if (activeCategory) {
+    cats = cats.filter(c => c.id === activeCategory);
+  }
+
+  const grid = document.getElementById('grid');
+  const empty = document.getElementById('empty');
+  const isFiltering = searchTerm || activeCategory;
+
+  grid.className = 'grid' + (isFiltering ? ' single' : '');
+
+  if (cats.length === 0) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    empty.textContent = 'No se encontraron servicios para "' + searchTerm + '"';
+    return;
+  }
+  empty.style.display = 'none';
+
+  let html = '';
+  cats.forEach((c, ci) => {
+    let count = 0;
+    c.subs.forEach(s => count += s.svcs.length);
+
+    html += `<div class="cat-section" style="animation-delay:${ci*0.05}s">`;
+    html += `<div class="cat-header" style="border-bottom-color:${c.color}30">`;
+    html += `<span class="cat-icon">${c.icon}</span>`;
+    html += `<div style="flex:1"><div class="cat-title" style="color:${c.color}">${c.title}</div>`;
+    html += `<div class="cat-meta"><span>${c.domain}</span>`;
+    if (c.weight) html += `<span class="badge" style="background:${c.color}20;color:${c.color}">${c.weight}</span>`;
+    html += `</div></div>`;
+    html += `<span class="cat-count" style="background:${c.color}18;color:${c.color}">${count}</span>`;
+    html += `</div><div class="cat-body">`;
+
+    c.subs.forEach((sub, si) => {
+      const key = c.id + '-' + si;
+      const isOpen = isFiltering || expandedSubs[key] !== false;
+
+      html += `<div style="margin-bottom:3px">`;
+      html += `<div class="sub-header" onclick="toggleSub('${key}')">`;
+      html += `<span class="sub-arrow ${isOpen?'open':''}" style="color:${c.color}">▶</span>`;
+      html += `<span>${sub.name}</span>`;
+      html += `<span class="sub-count">${sub.svcs.length}</span>`;
+      html += `</div>`;
+      html += `<div class="sub-services ${isOpen?'':'hidden'}">`;
+
+      sub.svcs.forEach(v => {
+        html += `<div class="svc" style="border-left-color:${c.color}80">`;
+        html += `<div class="svc-name" style="color:${c.color}">${hl(v.n, searchTerm)}</div>`;
+        html += `<div class="svc-desc">${hl(v.d, searchTerm)}</div>`;
+        html += `</div>`;
+      });
+
+      html += `</div></div>`;
+    });
+
+    html += `</div></div>`;
+  });
+
+  grid.innerHTML = html;
+}
+
+function toggleSub(key) {
+  expandedSubs[key] = expandedSubs[key] === false ? true : false;
+  render();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
